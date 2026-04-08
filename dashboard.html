@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bepensa Recluta — Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#f5f5f3;color:#1a1a1a}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 20px;display:flex;align-items:center;gap:12px;height:52px;position:sticky;top:0;z-index:10;flex-wrap:wrap}
+.logo{font-size:16px;font-weight:600}.logo span{color:#1D9E75}
+.btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #ddd;background:#fff;color:#333;transition:all .15s}
+.btn:hover{background:#f5f5f3}
+.btn-p{background:#1D9E75;color:#fff;border:none}.btn-p:hover{background:#0F6E56}
+.wrap{padding:16px 20px}
+.sync-bar{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#1D9E75;animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dot-err{background:#E24B4A;animation:none}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.metric{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:14px;text-align:center}
+.mv{font-size:26px;font-weight:700;line-height:1}
+.ml{font-size:10px;color:#888;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.g{color:#1D9E75}.r{color:#E24B4A}.a{color:#EF9F27}.b{color:#378ADD}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px;margin-bottom:14px}
+.card-title{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;font-weight:600;color:#888;text-align:left;padding:6px 8px;border-bottom:1px solid #f0f0ee;white-space:nowrap}
+td{padding:8px 8px;border-bottom:1px solid #f0f0ee;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.b-g{background:#E1F5EE;color:#0F6E56}.b-a{background:#FAEEDA;color:#854F0B}.b-r{background:#FCEBEB;color:#A32D2D}.b-bl{background:#E6F1FB;color:#185FA5}.b-gr{background:#f0f0ee;color:#777}
+.bar{height:6px;background:#f0f0ee;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.sem{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.sv{background:#1D9E75}.sa{background:#EF9F27}.sr{background:#E24B4A}
+.alert{padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.a-e{background:#FCEBEB;color:#A32D2D;border-left:3px solid #E24B4A}
+.a-w{background:#FAEEDA;color:#854F0B;border-left:3px solid #EF9F27}
+.a-i{background:#E6F1FB;color:#185FA5;border-left:3px solid #378ADD}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0ee}
+.rrow:last-child{border-bottom:none}
+.rnum{width:22px;height:22px;border-radius:50%;background:#f5f5f3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-row select{padding:6px 10px;font-size:12px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#333;font-family:inherit}
+.filter-lbl{font-size:12px;color:#888}
+.loading{text-align:center;padding:28px;color:#aaa;font-size:13px}
+.tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">Bepensa <span>Recluta</span> — Dashboard</div>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <button class="btn" onclick="loadAll()">↻ Actualizar</button>
+    <button class="btn" onclick="exportCSV()">Exportar CSV</button>
+    <button class="btn btn-p" onclick="openSheet()">Ver Sheet →</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sync-bar" id="sync-bar">
+    <div class="dot" id="sync-dot"></div>
+    <span id="sync-msg">Conectando con Google Sheets...</span>
+    <span style="margin-left:auto;font-size:11px;color:#aaa" id="sync-time"></span>
+  </div>
+
+  <div class="metrics" id="metrics">
+    <div class="metric"><div class="mv b" id="m-total">—</div><div class="ml">Candidatos</div></div>
+    <div class="metric"><div class="mv g" id="m-ingresos">—</div><div class="ml">Ingresos</div></div>
+    <div class="metric"><div class="mv" id="m-entrevistas">—</div><div class="ml">Entrevistas</div></div>
+    <div class="metric"><div class="mv a" id="m-noshow">—</div><div class="ml">No show</div></div>
+    <div class="metric"><div class="mv g" id="m-conv">—</div><div class="ml">Conversión</div></div>
+    <div class="metric"><div class="mv g" id="m-verdes">—</div><div class="ml">Candidatos verdes</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Ranking del equipo — score de bono</div>
+      <div id="ranking"><div class="loading">Cargando...</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Alertas</div>
+      <div id="alertas"><div class="loading">Cargando...</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-title">KPIs por reclutador</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Reclutador</th><th>Candidatos</th><th>Entrevistas</th><th>Ingresos</th>
+          <th>Conversión</th><th>No show</th><th>Verdes</th><th>Score bono</th><th>Nivel</th>
+        </tr></thead>
+        <tbody id="kpi-body"><tr><td colspan="9" class="loading">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:0">Todos los candidatos</div>
+      <div class="filter-row" style="margin-bottom:0">
+        <select id="fil-tipo" onchange="render()"><option value="">Todos los tipos</option><option value="promotoria">Promotoría</option><option value="supervisor">Supervisor</option><option value="impulsor">Impulsor de marca</option><option value="admin">Administrador</option></select>
+        <select id="fil-sem" onchange="render()"><option value="">Todos</option><option value="Verde">Verde</option><option value="Amarillo">Amarillo</option><option value="Rojo">Rojo</option></select>
+        <select id="fil-rec" onchange="render()">
+          <option value="">Todos los reclutadores</option>
+          <option>DANIELA EUNIZE FLORES PEREZ</option>
+          <option>GIOVANI EVERARDO TORRES</option>
+          <option>HUGO RAMIREZ</option>
+          <option>KARLA GABRIELA VAZQUEZ CASTILLO</option>
+          <option>KARLA MICHEL CHAVERO SALALLANDIA</option>
+          <option>LAURA MARTINEZ</option>
+          <option>LUIS VIVANCO</option>
+          <option>TRACY MONTSERRAT RUIZ BERAUD</option>
+        </select>
+        <span id="count-lbl" style="font-size:11px;color:#aaa"></span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Candidato</th><th>Teléfono</th><th>Vacante</th><th>Tipo</th><th>Reclutador</th>
+          <th>Etapa</th><th>Semáforo</th><th>Score</th><th>Observaciones</th><th>Fecha</th>
+        </tr></thead>
+        <tbody id="cands-body"><tr><td colspan="10" class="loading">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHEET_ID='1ouziAoghwrhEyZZedUB4DMv4iHQYRk7CpC6lBrzqu28';
+const RECS=['DANIELA EUNIZE FLORES PEREZ','GERENTE RECLUTAMIENTO','GIOVANI EVERARDO TORRES','HUGO RAMIREZ','KARLA GABRIELA VAZQUEZ CASTILLO','KARLA MICHEL CHAVERO SALALLANDIA','LAURA MARTINEZ','LUIS VIVANCO','TRACY MONTSERRAT RUIZ BERAUD'];
+let allData=[];
+
+async function loadAll(){
+  document.getElementById('sync-msg').textContent='Sincronizando...';
+  try{
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Candidatos&t=${Date.now()}`;
+    const res=await fetch(url);
+    const txt=await res.text();
+    const json=JSON.parse(txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/)[1]);
+    allData=parseGviz(json);
+    document.getElementById('sync-dot').className='dot';
+    document.getElementById('sync-msg').textContent='Conectado con Google Sheets';
+    document.getElementById('sync-time').textContent='Actualizado: '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }catch(e){
+    document.getElementById('sync-dot').className='dot dot-err';
+    document.getElementById('sync-msg').textContent='No se pudo conectar — verifica que el Sheet sea público con pestaña "Candidatos"';
+  }
+}
+
+function parseGviz(json){
+  const cols=json.table.cols.map(c=>c.label||c.id);
+  return (json.table.rows||[]).map(r=>{
+    const obj={};r.c.forEach((cell,i)=>{obj[cols[i]||i]=cell?cell.v:''});return obj;
+  }).filter(r=>Object.values(r).some(v=>v!==''));
+}
+
+function semCls(s){return s==='Verde'?'sv':s==='Amarillo'?'sa':s==='Rojo'?'sr':''}
+function semBadge(s){return s==='Verde'?'b-g':s==='Amarillo'?'b-a':s==='Rojo'?'b-r':'b-gr'}
+function bonoInfo(sc){
+  if(sc>=90)return{l:'Bono completo',c:'b-g'};
+  if(sc>=80)return{l:'70% bono',c:'b-bl'};
+  if(sc>=70)return{l:'40% bono',c:'b-a'};
+  return{l:'Sin bono',c:'b-r'};
+}
+
+function getStats(){
+  const s={};
+  RECS.forEach(r=>{s[r]={n:r,total:0,ent:0,ing:0,ns:0,v:0,prom:0}});
+  allData.forEach(r=>{
+    const rec=r.Reclutador;if(!s[rec])s[rec]={n:rec,total:0,ent:0,ing:0,ns:0,v:0,prom:0};
+    s[rec].total++;
+    if(['Entrevista agendada','Entrevista realizada','Finalista','Enviado a cliente','Ingreso'].includes(r.Etapa))s[rec].ent++;
+    if(r.Etapa==='Ingreso')s[rec].ing++;
+    if(r.NoShow==='Sí'||r.Etapa==='No show')s[rec].ns++;
+    if(r.Tipo==='promotoria'){s[rec].prom++;if(r.Semaforo==='Verde')s[rec].v++;}
+  });
+  return Object.values(s).filter(x=>x.total>0);
+}
+
+function calcBono(s){
+  const conv=s.ent>0?s.ing/s.ent*100:0;
+  const ns=s.total>0?s.ns/s.total*100:0;
+  const cal=s.prom>0?s.v/s.prom*100:50;
+  return Math.min(100,Math.max(0,Math.round(conv*0.35+Math.max(0,100-ns*3)*0.20+cal*0.25+70*0.20)));
+}
+
+function render(){
+  const total=allData.length;
+  const ingresos=allData.filter(r=>r.Etapa==='Ingreso').length;
+  const ent=allData.filter(r=>['Entrevista agendada','Entrevista realizada','Finalista','Enviado a cliente','Ingreso'].includes(r.Etapa)).length;
+  const noshow=allData.filter(r=>r.NoShow==='Sí'||r.Etapa==='No show').length;
+  const verdes=allData.filter(r=>r.Semaforo==='Verde').length;
+  const conv=ent>0?Math.round(ingresos/ent*100):0;
+  document.getElementById('m-total').textContent=total;
+  document.getElementById('m-ingresos').textContent=ingresos;
+  document.getElementById('m-entrevistas').textContent=ent;
+  document.getElementById('m-noshow').textContent=noshow;
+  document.getElementById('m-conv').textContent=conv+'%';
+  document.getElementById('m-verdes').textContent=verdes;
+
+  const stats=getStats();
+  const sorted=[...stats].sort((a,b)=>calcBono(b)-calcBono(a));
+  document.getElementById('ranking').innerHTML=sorted.length?sorted.map((s,i)=>{
+    const sc=calcBono(s);
+    const col=sc>=90?'#1D9E75':sc>=80?'#378ADD':sc>=70?'#EF9F27':'#E24B4A';
+    const nom=s.n.split(' ').slice(0,2).join(' ');
+    const b=bonoInfo(sc);
+    return `<div class="rrow">
+      <div class="rnum">${i+1}</div>
+      <div style="flex:1;font-size:12px">${nom}</div>
+      <div style="width:70px;margin:0 8px"><div class="bar"><div class="bar-fill" style="width:${sc}%;background:${col}"></div></div></div>
+      <span style="font-size:13px;font-weight:700;color:${col};min-width:26px">${sc}</span>
+      <span class="badge ${b.c}" style="margin-left:6px">${b.l}</span>
+    </div>`;
+  }).join(''):'<div class="loading">Sin datos aún</div>';
+
+  const alerts=[];
+  const ns=allData.filter(r=>r.NoShow==='Sí'||r.Etapa==='No show');
+  if(ns.length>3)alerts.push({t:'e',m:`${ns.length} no shows registrados en el período`});
+  stats.forEach(s=>{const p=s.total>0?Math.round(s.ns/s.total*100):0;if(p>20)alerts.push({t:'e',m:`${s.n.split(' ')[0]}: ${p}% no show — supera el límite`})});
+  const sinSeg=allData.filter(r=>!['Ingreso','Descartado'].includes(r.Etapa)&&!r.Seguimiento);
+  if(sinSeg.length)alerts.push({t:'w',m:`${sinSeg.length} candidatos sin fecha de seguimiento`});
+  const vf=allData.filter(r=>r.Semaforo==='Verde'&&r.Etapa==='Finalista');
+  if(vf.length)alerts.push({t:'w',m:`${vf.length} candidatos verdes en "Finalista" — pendientes de cerrar`});
+  if(!alerts.length)alerts.push({t:'i',m:'Sin alertas críticas en este momento'});
+  document.getElementById('alertas').innerHTML=alerts.slice(0,5).map(a=>`<div class="alert ${a.t==='e'?'a-e':a.t==='w'?'a-w':'a-i'}"><span>${a.t==='e'?'⚡':a.t==='w'?'⏰':'ℹ'}</span><span>${a.m}</span></div>`).join('');
+
+  document.getElementById('kpi-body').innerHTML=stats.length?stats.map(s=>{
+    const conv=s.ent>0?Math.round(s.ing/s.ent*100):0;
+    const ns=s.total>0?Math.round(s.ns/s.total*100):0;
+    const cal=s.prom>0?Math.round(s.v/s.prom*100):null;
+    const sc=calcBono(s);const b=bonoInfo(sc);
+    const nom=s.n.split(' ').slice(0,2).join(' ');
+    return `<tr>
+      <td style="font-weight:600;white-space:nowrap">${nom}</td>
+      <td>${s.total}</td><td>${s.ent}</td><td>${s.ing}</td>
+      <td><span class="${conv>=25?'g':conv>=15?'a':'r'}">${conv}%</span></td>
+      <td><span class="${ns<=10?'g':ns<=18?'a':'r'}">${ns}%</span></td>
+      <td>${cal!==null?cal+'%':'N/A'}</td>
+      <td style="font-weight:700">${sc}</td>
+      <td><span class="badge ${b.c}">${b.l}</span></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9" class="loading">Sin datos</td></tr>';
+
+  const tipo=document.getElementById('fil-tipo').value;
+  const sem=document.getElementById('fil-sem').value;
+  const rec=document.getElementById('fil-rec').value;
+  const f=allData.filter(r=>{
+    if(tipo&&r.Tipo!==tipo)return false;
+    if(sem&&r.Semaforo!==sem)return false;
+    if(rec&&r.Reclutador!==rec)return false;
+    return true;
+  });
+  document.getElementById('count-lbl').textContent=f.length+' candidatos';
+  document.getElementById('cands-body').innerHTML=f.length?f.map(r=>`<tr>
+    <td style="font-weight:600;white-space:nowrap">${r.Candidato||'—'}</td>
+    <td>${r.Telefono||'—'}</td>
+    <td>${r.Vacante||'—'}</td>
+    <td><span class="badge b-gr">${r.Tipo||'—'}</span></td>
+    <td style="font-size:11px;white-space:nowrap">${(r.Reclutador||'').split(' ').slice(0,2).join(' ')}</td>
+    <td><span class="badge b-bl">${r.Etapa||'—'}</span></td>
+    <td>${r.Semaforo&&r.Semaforo!=='N/A'?`<span class="sem ${semCls(r.Semaforo)}" style="margin-right:4px"></span><span class="badge ${semBadge(r.Semaforo)}">${r.Semaforo}</span>`:'N/A'}</td>
+    <td>${r.Pct?r.Pct+'%':'—'}</td>
+    <td style="max-width:180px;font-size:11px;color:#888">${r.Observaciones||'—'}</td>
+    <td style="white-space:nowrap">${r.Fecha||'—'}</td>
+  </tr>`).join(''):'<tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa;font-size:12px">Sin candidatos con estos filtros</td></tr>';
+}
+
+function exportCSV(){
+  const h=['Candidato','Telefono','Vacante','Tipo','Reclutador','Etapa','Score','Pct','Semaforo','Observaciones','Fecha'];
+  const rows=allData.map(r=>h.map(k=>JSON.stringify(r[k]||'')).join(','));
+  const csv=[h.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='candidatos_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+}
+
+function openSheet(){window.open('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit','_blank')}
+
+loadAll();
+setInterval(loadAll,60000);
+</script>
+</body>
+</html>

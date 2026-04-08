@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bepensa Recluta — Captura</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#f5f5f3;color:#1a1a1a}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 20px;display:flex;align-items:center;height:52px;position:sticky;top:0;z-index:10}
+.logo{font-size:16px;font-weight:600}.logo span{color:#1D9E75}
+.wrap{padding:20px;max-width:720px;margin:0 auto}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:20px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px}
+.form-group{margin-bottom:14px}
+label{font-size:12px;font-weight:500;color:#555;margin-bottom:4px;display:block}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:#1a1a1a;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,.1)}
+textarea{resize:vertical;min-height:80px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:600px){.row2,.row3{grid-template-columns:1fr}}
+.btn{padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;border:none}
+.btn-p{background:#1D9E75;color:#fff}.btn-p:hover{background:#0F6E56}.btn-p:disabled{background:#9FE1CB;cursor:not-allowed}
+.btn-o{background:#fff;border:1px solid #ddd;color:#333}.btn-o:hover{background:#f5f5f3}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.msg{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+.msg-err{background:#FCEBEB;color:#A32D2D;border-left:3px solid #E24B4A}
+.msg-ok{background:#E1F5EE;color:#0F6E56;border-left:3px solid #1D9E75}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.b-g{background:#E1F5EE;color:#0F6E56}.b-a{background:#FAEEDA;color:#854F0B}.b-r{background:#FCEBEB;color:#A32D2D}.b-gr{background:#f0f0ee;color:#777}
+.star{font-size:20px;cursor:pointer;background:none;border:none;color:#ddd;padding:0 1px;line-height:1}
+.star.on{color:#EF9F27}
+.cat-hdr{background:#f5f5f3;padding:8px 12px;border-radius:8px;margin:12px 0 4px;font-size:11px;font-weight:600;color:#777;display:flex;justify-content:space-between}
+.q-row{padding:9px 0;border-bottom:1px solid #f0f0ee}
+.q-row:last-child{border-bottom:none}
+.q-text{font-size:13px;margin-bottom:6px;color:#333}
+.q-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.q-peso{font-size:11px;color:#999}
+.score-box{background:#f5f5f3;border-radius:8px;padding:12px 14px;margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+.score-num{font-size:15px;font-weight:600;color:#1D9E75}
+.noeval-box{background:#f5f5f3;border-radius:8px;padding:12px 14px;font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">Bepensa <span>Recluta</span> — Captura</div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="card-title">Nueva entrevista / seguimiento</div>
+    <div id="msg-err" class="msg msg-err"></div>
+    <div id="msg-ok" class="msg msg-ok"></div>
+
+    <div class="row3">
+      <div class="form-group">
+        <label>Reclutador *</label>
+        <select id="f-rec">
+          <option value="">Seleccionar...</option>
+          <option>DANIELA EUNIZE FLORES PEREZ</option>
+          <option>GERENTE RECLUTAMIENTO</option>
+          <option>GIOVANI EVERARDO TORRES</option>
+          <option>HUGO RAMIREZ</option>
+          <option>KARLA GABRIELA VAZQUEZ CASTILLO</option>
+          <option>KARLA MICHEL CHAVERO SALALLANDIA</option>
+          <option>LAURA MARTINEZ</option>
+          <option>LUIS VIVANCO</option>
+          <option>TRACY MONTSERRAT RUIZ BERAUD</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha *</label>
+        <input type="date" id="f-fecha">
+      </div>
+      <div class="form-group">
+        <label>Tipo de vacante *</label>
+        <select id="f-tipo" onchange="toggleEval()">
+          <option value="promotoria">Promotoría</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="impulsor">Impulsor de marca</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Vacante específica *</label>
+        <input type="text" id="f-vacante" placeholder="Ej: Promotor Walmart Mérida">
+      </div>
+      <div class="form-group">
+        <label>Fuente</label>
+        <select id="f-fuente">
+          <option>OCC</option><option>Indeed</option><option>Referido</option>
+          <option>Viterbit</option><option>WhatsApp</option><option>Bolsa interna</option>
+          <option>LinkedIn</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Nombre del candidato *</label>
+        <input type="text" id="f-nombre" placeholder="Nombre completo">
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" id="f-tel" placeholder="10 dígitos">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Etapa del proceso *</label>
+        <select id="f-etapa">
+          <option>Contactado</option><option>Entrevista agendada</option>
+          <option>Entrevista realizada</option><option>Finalista</option>
+          <option>Enviado a cliente</option><option>Ingreso</option>
+          <option>No show</option><option>Descartado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Resultado</label>
+        <select id="f-resultado">
+          <option>Pendiente</option><option>Aprobado</option>
+          <option>En revisión</option><option>No calificó</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>No show</label>
+        <select id="f-noshow"><option>No</option><option>Sí</option></select>
+      </div>
+      <div class="form-group">
+        <label>Motivo de descarte</label>
+        <select id="f-descarte">
+          <option>N/A</option><option>Lejanía</option><option>Sin transporte</option>
+          <option>Experiencia insuficiente</option><option>No pasó evaluación</option>
+          <option>Salario no acorde</option><option>No contesta</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Fecha de ingreso</label>
+        <input type="date" id="f-ingreso">
+      </div>
+      <div class="form-group">
+        <label>Próximo seguimiento</label>
+        <input type="date" id="f-sig">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Observaciones</label>
+      <textarea id="f-obs" placeholder="Notas relevantes de la entrevista..."></textarea>
+    </div>
+
+    <div id="eval-section">
+      <div class="card-title" style="margin-top:8px">Evaluación promotoría</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:12px;color:#888">Califica cada criterio del 1 al 5</span>
+        <span id="score-live" style="font-size:13px;font-weight:600;color:#1D9E75">Score: 0 / 500</span>
+      </div>
+      <div id="q-wrap"></div>
+      <div class="score-box">
+        <span style="font-size:12px;color:#888">Resultado:</span>
+        <span id="sem-badge" class="badge b-gr">—</span>
+      </div>
+    </div>
+
+    <div id="noeval-section" style="display:none;margin-top:8px">
+      <div class="noeval-box">Sin evaluación ponderada para esta vacante — captura tus observaciones en el campo de notas.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-o" onclick="resetForm()">Limpiar</button>
+      <button class="btn btn-p" id="save-btn" onclick="guardar()">Guardar en Google Sheets →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxQSUJUE2kKjAfqkTA3RqjXr-QvvvUSq0QAvpf3Yb52doFzCOXGpkvKGjwjyq6qu4bQYA/exec';
+const Q=[
+  {cat:'Personal y transporte (5%)',qs:[
+    {q:'Cercanía-lejanía de la ruta (máx 1h=5pts, 1.30h=3pts, +1.45h=1pt)',p:2.5},
+    {q:'¿Cuentas con auto o moto? (sí=5pts, no=0pts)',p:2.5}
+  ]},
+  {cat:'Experiencia y background (10%)',qs:[
+    {q:'Experiencia en canales de autoservicio (Walmart, Soriana, Chedraui...)',p:2.5},
+    {q:'¿Has trabajado para esta categoría? (Juguetes, licores, hogar, ropa interior...)',p:5},
+    {q:'Permanencia promedio (menos de 6 meses = alerta roja)',p:2.5}
+  ]},
+  {cat:'Competencias técnicas / conductuales (65%)',qs:[
+    {q:'Gestión de Anaquel: pasos al llegar a tienda (check in, frenteo, exhibiciones, etiquetas, sondeo)',p:7.5},
+    {q:'¿Cómo mides tus espacios de anaquel?',p:5},
+    {q:'¿Cuál es la zona fría y caliente del anaquel?',p:5},
+    {q:'Tipos de exhibiciones adicionales (cabeceras, islas, hot spot, botaderos, seasonals...)',p:2.5},
+    {q:'Tipos de mobiliarios (tótems, pasteleros, pallets, side kick, muebles de alto valor...)',p:2.5},
+    {q:'Materiales POP (danglers, cenefas, stickers, copetes, laterales, stoppers...)',p:2.5},
+    {q:'¿Cada cuánto debes cambiar etiquetas de precio?',p:2.5},
+    {q:'Repercusiones de no señalizar etiquetas de precio',p:5},
+    {q:'Herramienta de tienda para inventarios/ventas (telson, mesa de control)',p:2.5},
+    {q:'¿Por qué es importante la guía de prioridades/iniciativas mensuales?',p:15},
+    {q:'Negociación de espacios sin presupuesto (cabecera, exhibición adicional)',p:7.5},
+    {q:'Manejo de inventarios: stock vs bodega vacía, reporte de agotados',p:10}
+  ]},
+  {cat:'Cultura (20%)',qs:[
+    {q:'¿Qué es el SOS? (presencia en anaquel)',p:10},
+    {q:'¿Has manejado temporalidades en tus marcas?',p:5},
+    {q:'¿Has trabajado apoyos nocturnos?',p:2.5}
+  ]}
+];
+let ratings={};
+document.getElementById('f-fecha').value=new Date().toISOString().split('T')[0];
+renderQ();
+
+function renderQ(){
+  let html='';
+  Q.forEach((cat,ci)=>{
+    const pts=cat.qs.reduce((s,q,qi)=>{const r=ratings[ci+'-'+qi]||0;return s+(r/5)*q.p*5},0);
+    const max=cat.qs.reduce((s,q)=>s+q.p*5,0);
+    html+=`<div class="cat-hdr"><span>${cat.cat}</span><span>${Math.round(pts)}/${Math.round(max)} pts</span></div>`;
+    cat.qs.forEach((q,qi)=>{
+      const key=ci+'-'+qi;const cur=ratings[key]||0;
+      const stars=[1,2,3,4,5].map(s=>`<button class="star${s<=cur?' on':''}" onclick="setR('${key}',${s})">${s<=cur?'★':'☆'}</button>`).join('');
+      html+=`<div class="q-row"><div class="q-text">${q.q}</div>
+        <div class="q-meta"><span class="q-peso">Peso: ${q.p}%</span><div>${stars}</div>
+        <span style="font-size:11px;color:#999">${cur}/5 · ${((cur/5)*q.p*5).toFixed(1)} pts</span></div></div>`;
+    });
+  });
+  document.getElementById('q-wrap').innerHTML=html;
+}
+
+function setR(key,val){ratings[key]=val;renderQ();calcScore();}
+
+function calcScore(){
+  let total=0,max=0;
+  Q.forEach((cat,ci)=>cat.qs.forEach((q,qi)=>{const r=ratings[ci+'-'+qi]||0;total+=(r/5)*q.p*5;max+=q.p*5;}));
+  const pct=max>0?total/max*100:0;
+  document.getElementById('score-live').textContent=`Score: ${Math.round(total)} / ${Math.round(max)} (${Math.round(pct)}%)`;
+  const b=document.getElementById('sem-badge');
+  if(pct>=90){b.className='badge b-g';b.textContent='Candidato viable — Verde'}
+  else if(pct>=75){b.className='badge b-a';b.textContent='Posible contratación — Amarillo'}
+  else if(pct>=60){b.className='badge b-gr';b.textContent='Contratación con backup'}
+  else if(pct>0){b.className='badge b-r';b.textContent='Descartado — Rojo'}
+  else{b.className='badge b-gr';b.textContent='—'}
+  return{total:Math.round(total),pct:Math.round(pct)};
+}
+
+function toggleEval(){
+  const t=document.getElementById('f-tipo').value;
+  document.getElementById('eval-section').style.display=t==='promotoria'?'block':'none';
+  document.getElementById('noeval-section').style.display=t==='promotoria'?'none':'block';
+}
+
+function resetForm(){
+  ratings={};renderQ();calcScore();
+  document.getElementById('f-rec').value='';
+  document.getElementById('f-vacante').value='';
+  document.getElementById('f-nombre').value='';
+  document.getElementById('f-tel').value='';
+  document.getElementById('f-obs').value='';
+  document.getElementById('f-ingreso').value='';
+  document.getElementById('f-sig').value='';
+  document.getElementById('f-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('msg-err').style.display='none';
+  document.getElementById('msg-ok').style.display='none';
+}
+
+async function guardar(){
+  const err=document.getElementById('msg-err');
+  const ok=document.getElementById('msg-ok');
+  err.style.display='none';ok.style.display='none';
+  const rec=document.getElementById('f-rec').value;
+  const nombre=document.getElementById('f-nombre').value.trim();
+  const vacante=document.getElementById('f-vacante').value.trim();
+  if(!rec||!nombre||!vacante){
+    err.textContent='Completa los campos obligatorios: Reclutador, Nombre del candidato y Vacante.';
+    err.style.display='block';return;
+  }
+  const tipo=document.getElementById('f-tipo').value;
+  const sc=tipo==='promotoria'?calcScore():{total:'',pct:''};
+  const pct=sc.pct||0;
+  const sem=tipo==='promotoria'&&pct>=90?'Verde':tipo==='promotoria'&&pct>=75?'Amarillo':tipo==='promotoria'&&pct>=60?'Backup':tipo==='promotoria'&&pct>0?'Rojo':'N/A';
+  const payload={
+    Fecha:document.getElementById('f-fecha').value,
+    Reclutador:rec,Tipo:tipo,Vacante:vacante,Candidato:nombre,
+    Telefono:document.getElementById('f-tel').value,
+    Fuente:document.getElementById('f-fuente').value,
+    Etapa:document.getElementById('f-etapa').value,
+    Resultado:document.getElementById('f-resultado').value,
+    NoShow:document.getElementById('f-noshow').value,
+    Descarte:document.getElementById('f-descarte').value,
+    Score:sc.total||'',Pct:sc.pct||'',Semaforo:sem,
+    Observaciones:document.getElementById('f-obs').value,
+    Ingreso:document.getElementById('f-ingreso').value,
+    Seguimiento:document.getElementById('f-sig').value
+  };
+  const btn=document.getElementById('save-btn');
+  btn.textContent='Guardando...';btn.disabled=true;
+  try{
+    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    ok.textContent='✓ '+nombre+' guardado correctamente en Google Sheets';
+    ok.style.display='block';
+    resetForm();
+    window.scrollTo(0,0);
+  }catch(e){
+    err.textContent='Error al conectar. Verifica tu conexión e intenta de nuevo.';
+    err.style.display='block';
+  }
+  btn.textContent='Guardar en Google Sheets →';btn.disabled=false;
+}
+</script>
+</body>
+</html>
